@@ -30,11 +30,12 @@ jobs:
 
       - name: Smoke Test - Resultado
         if: ${{ steps.smoke.outcome == 'success' }}
-        run: echo "🟢 SUCESSO: Smoke test passou! API está respondendo corretamente."
+        run: echo '🟢 SUCESSO - Smoke test passou! API está respondendo corretamente.'
+
 
       - name: Smoke Test - Falha
         if: ${{ steps.smoke.outcome == 'failure' }}
-        run: echo "🔴 FALHA: Smoke test falhou! A API pode estar fora do ar ou instável."
+        run: echo "🔴 FALHA - Smoke test falhou! A API pode estar fora do ar ou instável."
 
 
       # ----------------------------
@@ -49,11 +50,11 @@ jobs:
 
       - name: Load Test - Resultado
         if: ${{ steps.load.outcome == 'success' }}
-        run: echo "🟢 SUCESSO: Load test passou! A API aguentou carga moderada."
+        run: echo "🟢 SUCESSO - Load test passou! A API aguentou carga moderada."
 
       - name: Load Test - Falha
         if: ${{ steps.load.outcome == 'failure' }}
-        run: echo "🔴 FALHA: Load test falhou! A API não suportou o nível de carga definido."
+        run: echo "🔴 FALHA - Load test falhou! A API não suportou o nível de carga definido."
 
 
       # ----------------------------
@@ -68,11 +69,11 @@ jobs:
 
       - name: Stress Test - Resultado
         if: ${{ steps.stress.outcome == 'success' }}
-        run: echo "🟢 SUCESSO: Stress test passou! API lidou bem com estresse intenso."
+        run: echo "🟢 SUCESSO - Stress test passou! API lidou bem com estresse intenso."
 
       - name: Stress Test - Falha
         if: ${{ steps.stress.outcome == 'failure' }}
-        run: echo "🔴 FALHA: Stress test falhou! API quebrou sob estresse alto."
+        run: echo "🔴 FALHA - Stress test falhou! API quebrou sob estresse alto."
 
 
       # ----------------------------
