@@ -24,6 +24,8 @@ jobs:
       - name: Run k6 smoke test
         id: smoke
         uses: grafana/k6-action@v0.3.1
+        env:
+          K6_NO_UPDATE: 1
         with:
           filename: tests/smoke-test.js
           flags: --out json=reports/smoke-result.json
@@ -32,11 +34,9 @@ jobs:
         if: ${{ steps.smoke.outcome == 'success' }}
         run: echo '🟢 SUCESSO - Smoke test passou! API está respondendo corretamente.'
 
-
       - name: Smoke Test - Falha
         if: ${{ steps.smoke.outcome == 'failure' }}
-        run: echo "🔴 FALHA - Smoke test falhou! A API pode estar fora do ar ou instável."
-
+        run: echo '🔴 FALHA - Smoke test falhou! A API pode estar fora do ar ou instável.'
 
       # ----------------------------
       # LOAD TEST
@@ -44,18 +44,19 @@ jobs:
       - name: Run k6 load test
         id: load
         uses: grafana/k6-action@v0.3.1
+        env:
+          K6_NO_UPDATE: 1
         with:
           filename: tests/load-test.js
           flags: --out json=reports/load-result.json
 
       - name: Load Test - Resultado
         if: ${{ steps.load.outcome == 'success' }}
-        run: echo "🟢 SUCESSO - Load test passou! A API aguentou carga moderada."
+        run: echo '🟢 SUCESSO - Load test passou! A API aguentou carga moderada.'
 
       - name: Load Test - Falha
         if: ${{ steps.load.outcome == 'failure' }}
-        run: echo "🔴 FALHA - Load test falhou! A API não suportou o nível de carga definido."
-
+        run: echo '🔴 FALHA - Load test falhou! A API não suportou o nível de carga definido.'
 
       # ----------------------------
       # STRESS TEST
@@ -63,18 +64,19 @@ jobs:
       - name: Run k6 stress test
         id: stress
         uses: grafana/k6-action@v0.3.1
+        env:
+          K6_NO_UPDATE: 1
         with:
           filename: tests/stress-test.js
           flags: --out json=reports/stress-result.json
 
       - name: Stress Test - Resultado
         if: ${{ steps.stress.outcome == 'success' }}
-        run: echo "🟢 SUCESSO - Stress test passou! API lidou bem com estresse intenso."
+        run: echo '🟢 SUCESSO - Stress test passou! API lidou bem com estresse intenso.'
 
       - name: Stress Test - Falha
         if: ${{ steps.stress.outcome == 'failure' }}
-        run: echo "🔴 FALHA - Stress test falhou! API quebrou sob estresse alto."
-
+        run: echo '🔴 FALHA - Stress test falhou! API quebrou sob estresse alto.'
 
       # ----------------------------
       # UPLOAD DOS RELATÓRIOS
