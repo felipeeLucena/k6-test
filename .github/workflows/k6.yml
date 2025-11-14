@@ -1,0 +1,85 @@
+name: Run k6 Performance Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  k6-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create reports folder
+        run: mkdir -p reports
+
+      # ----------------------------
+      # SMOKE TEST
+      # ----------------------------
+      - name: Run k6 smoke test
+        id: smoke
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/smoke-test.js
+          flags: --out json=reports/smoke-result.json
+
+      - name: Smoke Test - Resultado
+        if: ${{ steps.smoke.outcome == 'success' }}
+        run: echo "🟢 SUCESSO: Smoke test passou! API está respondendo corretamente."
+
+      - name: Smoke Test - Falha
+        if: ${{ steps.smoke.outcome == 'failure' }}
+        run: echo "🔴 FALHA: Smoke test falhou! A API pode estar fora do ar ou instável."
+
+
+      # ----------------------------
+      # LOAD TEST
+      # ----------------------------
+      - name: Run k6 load test
+        id: load
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/load-test.js
+          flags: --out json=reports/load-result.json
+
+      - name: Load Test - Resultado
+        if: ${{ steps.load.outcome == 'success' }}
+        run: echo "🟢 SUCESSO: Load test passou! A API aguentou carga moderada."
+
+      - name: Load Test - Falha
+        if: ${{ steps.load.outcome == 'failure' }}
+        run: echo "🔴 FALHA: Load test falhou! A API não suportou o nível de carga definido."
+
+
+      # ----------------------------
+      # STRESS TEST
+      # ----------------------------
+      - name: Run k6 stress test
+        id: stress
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: tests/stress-test.js
+          flags: --out json=reports/stress-result.json
+
+      - name: Stress Test - Resultado
+        if: ${{ steps.stress.outcome == 'success' }}
+        run: echo "🟢 SUCESSO: Stress test passou! API lidou bem com estresse intenso."
+
+      - name: Stress Test - Falha
+        if: ${{ steps.stress.outcome == 'failure' }}
+        run: echo "🔴 FALHA: Stress test falhou! API quebrou sob estresse alto."
+
+
+      # ----------------------------
+      # UPLOAD DOS RELATÓRIOS
+      # ----------------------------
+      - name: Upload k6 reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-reports
+          path: reports/
